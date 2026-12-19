@@ -121,7 +121,8 @@ export async function webdavRequest({
   base?: string;
   method: string;
 }) {
-  const response = await fetchNextcloud(`${getBaseUrl()}/remote.php/dav/${encodeURI(base)}`, {
+  // `base` is already a URL path: callers encode its segments.
+  const response = await fetchNextcloud(`${getBaseUrl()}/remote.php/dav/${base}`, {
     method,
     headers: {
       "Content-Type": "text/xml",

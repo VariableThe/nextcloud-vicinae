@@ -20,8 +20,8 @@ export function Search() {
 
 function Item({ result }: { result: SearchResult }) {
   const url = result.contentType
-    ? `${getBaseUrl()}/apps/files/?dir=${encodeURI(result.dirname)}&openfile=${result.fileId}`
-    : `${getBaseUrl()}/apps/files/?dir=${encodeURI(result.fullpath)}&view=files`;
+    ? `${getBaseUrl()}/apps/files/?dir=${encodeURIComponent(result.dirname)}&openfile=${result.fileId}`
+    : `${getBaseUrl()}/apps/files/?dir=${encodeURIComponent(result.fullpath)}&view=files`;
   const approxFileSize = filesize(result.size).human("si");
 
   return (

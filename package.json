@@ -8,7 +8,8 @@
   "author": "uetchy",
   "scripts": {
     "build": "vici build",
-    "dev": "vici develop"
+    "dev": "vici develop",
+    "test": "node --test test/*.test.cjs"
   },
   "commands": [
     {
