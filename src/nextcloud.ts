@@ -77,14 +77,16 @@ export function useQuery<R>(fetcher: Fetcher<R>, deps: React.DependencyList = []
           isLoading: false,
         }));
       } catch (error) {
+        // An aborted request was replaced by a newer one (or the view closed):
+        // the loading state belongs to the newer request.
+        if ((error as Error).name === "AbortError") {
+          return;
+        }
+
         setState((oldState) => ({
           ...oldState,
           isLoading: false,
         }));
-
-        if ((error as Error).name === "AbortError") {
-          return;
-        }
 
         console.error("API error:", error);
 
