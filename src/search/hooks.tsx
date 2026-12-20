@@ -24,6 +24,12 @@ export function useSearch() {
   };
 }
 
+const XML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
+
+function escapeXml(text: string) {
+  return text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
+}
+
 function makeBodyForSearch({ username, files_owner, query, scope = "" }: { username: string; files_owner?: string; query: string; scope?: string }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <d:searchrequest xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">
@@ -38,7 +44,7 @@ function makeBodyForSearch({ username, files_owner, query, scope = "" }: { usern
     </d:select>
     <d:from>
       <d:scope>
-        <d:href>/files/${encodeURIComponent(files_owner || username)}/${scope.replace(/^\/+/, "")}</d:href>
+        <d:href>/files/${encodeURIComponent(files_owner || username)}/${escapeXml(scope.replace(/^\/+/, ""))}</d:href>
         <d:depth>infinity</d:depth>
       </d:scope>
     </d:from>
@@ -47,7 +53,7 @@ function makeBodyForSearch({ username, files_owner, query, scope = "" }: { usern
           <d:prop>
             <d:displayname/>
           </d:prop>
-          <d:literal>%${query.replace(/%/g, "\\%")}%</d:literal>
+          <d:literal>%${escapeXml(query.replace(/%/g, "\\%"))}%</d:literal>
         </d:like>
     </d:where>
     <d:orderby/>
@@ -69,7 +75,8 @@ async function performSearch(signal: AbortSignal, query?: string): Promise<Searc
 
   const res = availableItems.map((item: { "d:href": string; "d:propstat": propStat | propStat[] }) => {
     const href = item["d:href"];
-    const match = /^\/remote.php\/dav\/files\/[^/]+?\/(.+?)$/.exec(href);
+    // Hrefs start with the web root when Nextcloud is installed under a sub-path.
+    const match = /\/remote\.php\/dav\/files\/[^/]+?\/(.+?)$/.exec(href);
     if (!match) throw new Error("Invalid href: " + href);
     const fullpath = "/" + decodeURIComponent(match[1]);
     const dirname = path.dirname(fullpath);

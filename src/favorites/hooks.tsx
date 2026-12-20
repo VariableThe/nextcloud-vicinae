@@ -17,7 +17,8 @@ async function performListFavorites(signal: AbortSignal): Promise<Favorite[]> {
   const items = await webdavRequest({ body, signal, base: `files/${encodeURIComponent(username)}`, method: "REPORT" });
   const res = items.map((item) => {
     const href = item["d:href"];
-    const match = /^\/remote.php\/dav\/files\/[^/]+?\/(.+?)$/.exec(href);
+    // Hrefs start with the web root when Nextcloud is installed under a sub-path.
+    const match = /\/remote\.php\/dav\/files\/[^/]+?\/(.+?)$/.exec(href);
     if (!match) throw new Error("Invalid href: " + href);
     const fullpath = "/" + decodeURIComponent(match[1]);
     const dirname = path.dirname(fullpath);
